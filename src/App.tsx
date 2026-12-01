@@ -28,12 +28,13 @@ export default function App() {
     const code = params.get('game');
     if (code) {
       void loadGameFromCloud(code.toUpperCase()).then((result) => {
-        if (result.state) {
-          setState(result.state);
+        const loaded = result.state;
+        if (loaded && Array.isArray(loaded.lands) && loaded.lands.length > 0) {
+          setState(loaded);
           setScreen('game');
           setToast(`Joined game ${code.toUpperCase()}`);
         } else {
-          setToast(result.error ?? 'Could not load that game.');
+          setToast(result.error ?? 'That game code does not contain a playable game.');
         }
       });
       return;
@@ -144,12 +145,13 @@ export default function App() {
   const joinCloud = useCallback(async (code: string) => {
     if (!code) return;
     const result = await loadGameFromCloud(code.toUpperCase());
-    if (result.state) {
-      setState(result.state);
+    const loaded = result.state;
+    if (loaded && Array.isArray(loaded.lands) && loaded.lands.length > 0) {
+      setState(loaded);
       setScreen('game');
       setToast(`Joined game ${code.toUpperCase()}`);
     } else {
-      setToast(result.error ?? 'Could not load that game.');
+      setToast(result.error ?? 'That game code does not contain a playable game.');
     }
   }, []);
 
