@@ -5,7 +5,7 @@ import { newGame } from './helpers';
 
 describe('island generation', () => {
   it('creates the expected number of lands per spirit count', () => {
-    expect(buildIsland(1, 'a').lands).toHaveLength(9);
+    expect(buildIsland(1, 'a').lands).toHaveLength(8);
     expect(buildIsland(2, 'a').lands).toHaveLength(16);
     expect(buildIsland(3, 'a').lands).toHaveLength(20);
     expect(buildIsland(4, 'a').lands).toHaveLength(32);

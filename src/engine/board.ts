@@ -7,7 +7,7 @@ import { RngState, hashSeed, shuffle } from './rng';
  * 8 lands for 1 spirit, 16 for 2, 24 for 3, 32 for 4.
  */
 export const ISLAND_SHAPES: Record<number, string[]> = {
-  1: ['▲ ▲ ▲', '▲ ▲ ▲', '▲ ▲ ▲'],
+  1: ['▲ ▲ ▲', '▲ · ▲', '▲ ▲ ▲'],
   2: ['· ▲ ▲ ▲ ·', '▲ ▲ ▲ ▲ ▲', '▲ ▲ ▲ ▲ ▲', '· ▲ ▲ ▲ ·'],
   3: ['· ▲ ▲ ▲ ▲ ·', '▲ ▲ ▲ ▲ ▲ ▲', '▲ ▲ ▲ ▲ ▲ ▲', '· ▲ ▲ ▲ ▲ ·'],
   4: ['· · ▲ ▲ ▲ ▲ · ·', '▲ ▲ ▲ ▲ ▲ ▲ ▲ ▲', '▲ ▲ ▲ ▲ ▲ ▲ ▲ ▲', '▲ ▲ ▲ ▲ ▲ ▲ ▲ ▲', '· · ▲ ▲ ▲ ▲ · ·'],

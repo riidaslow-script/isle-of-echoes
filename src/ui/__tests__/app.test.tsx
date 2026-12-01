@@ -7,6 +7,7 @@ import { GameScreen } from '../screens/GameScreen';
 import { GameState } from '../../engine/types';
 import { createGame } from '../../engine/setup';
 import { applyAction } from '../../engine/actions';
+import { legalPresenceLands } from '../../engine/actions';
 import { activeSpirit } from '../../engine/selectors';
 
 afterEach(cleanup);
@@ -72,7 +73,7 @@ describe('game screen', () => {
     expect(screen.getByText(/chronicle/i)).toBeTruthy();
     // Nine lands for a single-spirit island.
     const lands = screen.getAllByRole('button', { name: /land \d+/i });
-    expect(lands.length).toBeGreaterThanOrEqual(9);
+    expect(lands.length).toBeGreaterThanOrEqual(8);
   });
 
   it('runs a full growth choice through the UI', () => {
@@ -83,13 +84,13 @@ describe('game screen', () => {
     expect(screen.getByText(/place 1 presence/i)).toBeTruthy();
     const spirits = activeSpirit(harness.state);
     expect(spirits?.growthPending).toBe(1);
-    const ownLandIds = game.lands.filter((l) => l.presence.includes(spirits!.id)).map((l) => l.id);
+    const legal = legalPresenceLands(harness.state, spirits!);
     const target = screen
       .getAllByRole('button', { name: /land \d+/i })
       .find((node) => {
         const label = node.getAttribute('aria-label') ?? '';
         const num = Number(label.match(/land (\d+)/)?.[1] ?? '0');
-        return !ownLandIds.includes(num - 1);
+        return legal.includes(num - 1);
       })!;
     fireEvent.click(target);
     expect(harness.state.phase).toBe('fast-powers');
@@ -101,11 +102,12 @@ describe('game screen', () => {
     const harness = renderGame(game);
     fireEvent.click(screen.getByRole('button', { name: /ember bloom/i }));
     const spirit = activeSpirit(harness.state)!;
+    const legal = legalPresenceLands(harness.state, spirit);
     const freeLand = screen
       .getAllByRole('button', { name: /land \d+/i })
       .find((node) => {
         const num = Number((node.getAttribute('aria-label') ?? '').match(/land (\d+)/)?.[1] ?? '0');
-        return !game.lands[num - 1].presence.includes(spirit.id);
+        return legal.includes(num - 1);
       })!;
     fireEvent.click(freeLand);
     expect(harness.state.phase).toBe('fast-powers');
@@ -139,7 +141,11 @@ describe('game screen', () => {
   it('advances through the invader phase and back to a new turn', () => {
     let game = createGame(soloConfig);
     game = applyAction(game, { type: 'choose-growth', optionId: 'ember-g1' });
-    game = applyAction(game, { type: 'place-presence', landId: game.lands.find((l) => !l.presence.length)!.id, track: 'energy' });
+    game = applyAction(game, {
+      type: 'place-presence',
+      landId: legalPresenceLands(game, activeSpirit(game)!)[0],
+      track: 'energy',
+    });
     const harness = renderGame(game);
     expect(harness.state.phase).toBe('fast-powers');
     fireEvent.click(screen.getByRole('button', { name: /end fast powers/i }));

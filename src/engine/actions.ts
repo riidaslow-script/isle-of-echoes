@@ -80,6 +80,7 @@ function doChooseGrowth(s: GameState, optionId: string): void {
   spirit.growthChoice = option.id;
   applyGrowthEffects(s, spirit, option.effects);
   addLog(s, `${spirit.name} chooses growth: ${option.label}.`, 'info');
+  settleGrowth(s, spirit);
   if (spirit.growthPending === 0) {
     advanceSpiritSelection(s);
   }
@@ -96,6 +97,24 @@ export function growthRangeFor(spirit: SpiritState): number | 'any' {
     }
   }
   return best;
+}
+
+/** Lands where the spirit may still place presence during growth. */
+export function legalPresenceLands(s: GameState, spirit: SpiritState): number[] {
+  if (spirit.presenceSupply <= 0) return [];
+  const range = growthRangeFor(spirit);
+  return targetableLands(s, spirit, range === 0 ? 1 : range).filter(
+    (id) => !s.lands[id].presence.includes(spirit.id),
+  );
+}
+
+/** Clears pending placements when nothing can legally be placed, so turns never stall. */
+function settleGrowth(s: GameState, spirit: SpiritState): void {
+  if (spirit.growthPending <= 0) return;
+  if (legalPresenceLands(s, spirit).length > 0) return;
+  addLog(s, `${spirit.name} has no presence left to place.`, 'info');
+  spirit.growthPending = 0;
+  maybeFinishGrowth(s, spirit);
 }
 
 function applyGrowthEffects(s: GameState, spirit: SpiritState, effects: PowerEffect[] | import('./types').GrowthEffect[]): void {
@@ -187,13 +206,20 @@ function doPlacePresence(s: GameState, landId: number, track: 'energy' | 'card')
   if (s.phase !== 'spirit') return;
   const spirit = activeSpirit(s);
   if (!spirit || spirit.growthPending <= 0) return;
+  if (legalPresenceLands(s, spirit).length === 0) {
+    settleGrowth(s, spirit);
+    return;
+  }
   const range = growthRangeFor(spirit);
   const allowed = targetableLands(s, spirit, range === 0 ? 1 : range);
   const land = s.lands[landId];
   if (!land) return;
   if (range !== 'any' && allowed.length > 0 && !allowed.includes(landId)) return;
   if (land.presence.includes(spirit.id)) return;
-  if (spirit.presenceSupply <= 0) return;
+  if (spirit.presenceSupply <= 0) {
+    settleGrowth(s, spirit);
+    return;
+  }
   const def = defOfSpirit(spirit);
   land.presence.push(spirit.id);
   spirit.presenceSupply -= 1;
@@ -205,6 +231,7 @@ function doPlacePresence(s: GameState, landId: number, track: 'energy' | 'card')
     spirit.cardTrackProgress += 1;
   }
   addLog(s, `${spirit.name} places Presence in land ${land.number} (${track} track).`, 'info');
+  settleGrowth(s, spirit);
   if (spirit.growthPending === 0 && s.pendingChoices.length === 0) {
     advanceSpiritSelection(s);
   }
@@ -433,6 +460,9 @@ function doAdvance(s: GameState): void {
   if (s.pendingChoices.length > 0) return;
   switch (s.phase) {
     case 'spirit': {
+      for (const sp of s.spirits) {
+        if (sp.growthChoice && sp.growthPending > 0) settleGrowth(s, sp);
+      }
       const unresolved = s.spirits.find((sp) => !sp.growthChoice && !sp.defeated);
       if (unresolved) {
         s.activeSpiritIndex = s.spirits.indexOf(unresolved);

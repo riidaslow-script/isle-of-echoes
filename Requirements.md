@@ -175,7 +175,7 @@ A **complete, rules-complete, offline-capable web game** that a single player ca
 
 | Source rule | Isle of Echoes implementation | Why |
 |---|---|---|
-| 4 fixed double-sided island boards, 8 lands each | Procedurally generated **original island** with 8 lands per spirit (9/16/20/32 for 1–4 spirits), balanced terrain quotas, symmetric adjacency, coastal/inland derived from the ocean border | Original geography and art; identical *mechanical* properties (terrain, coastal, adjacency, range) |
+| 4 fixed double-sided island boards, 8 lands each | Procedurally generated **original island** with 8 lands per spirit (8/16/20/32 for 1–4 spirits; the solo island rings a central lagoon), balanced terrain quotas, symmetric adjacency, coastal/inland derived from the ocean border | Original geography and art; identical *mechanical* properties (terrain, coastal, adjacency, range) |
 | 8 spirits | **6 original spirits**: Emberstep, Riverwhisper, Nightveil, Stoneheart, Skyspeaker, Greenroot — each with unique powers, one innate with 3 thresholds, a special rule, a distinct growth kit and its own presence tracks | Original identities, same design space |
 | 36 minors / 22 majors | 24 original minors + 10 original majors (expandable data) | Sufficient deck depth for replayability |
 | 15 invader cards, 15 fear cards | **15 original invader cards** (4/5/6 stages, Stage II coastal, Stage III terrain pairs) and **15 fear cards** (5 per terror level) | Deck maths preserved |
@@ -276,9 +276,10 @@ Key invariants: the engine never mutates; `applyAction` deep-clones; all randomn
 | `engine/__tests__/powers.test.ts` (16) | Growth resolution, track advancement, placement legality, card-gain choices, income, play limits, energy costs (including Emberstep's discount and Stoneheart's +1 Defend), range rejection, thresholds, innate auto-trigger, defense stacking |
 | `engine/__tests__/invader.test.ts` (15) | Explore targets, slot sliding and discard, build progression, ravage with defense/Dahan/blight, Dahan absorbing a ravage, counterattack + fear, fear card draw, full phase order, isolation, wilds/disease, deck exhaustion loss |
 | `engine/__tests__/rules.test.ts` (18) | Damage allocation, fear values, blight cascade, blight-card reveal, blight exhaustion, terror thresholds, all victory/loss conditions, AI legality, a 2-spirit all-AI game to completion, state serialisability |
-| `ui/__tests__/app.test.tsx` (9) | Menu → game, rules modal, spirit count selection, island rendering (9 lands), full growth interaction, card targeting, card-gain modal, complete invader phase → next turn, in-game rules |
+| `engine/__tests__/simulation.test.ts` (3) | Full-game soak tests: solo, 2-spirit vs an adversary, 3-spirit vs a harsh adversary — every run must finish without stalls or invalid state |
+| `ui/__tests__/app.test.tsx` (9) | Menu → game, rules modal, spirit count selection, island rendering, full growth interaction, card targeting, card-gain modal, complete invader phase → next turn, in-game rules |
 
-**Result: 71/71 passing** (`npm test`), typecheck clean (`npm run typecheck`), production build succeeds (`npm run build`).
+**Result: 74/74 passing** (`npm test`), typecheck clean (`npm run typecheck`), production build succeeds (`npm run build`).
 
 Bugs found and fixed by the tests during development:
 1. The game declared victory at setup because the board started with no invaders → starting tokens were added per the printed setup and the victory check was scoped to real game states.
@@ -286,6 +287,7 @@ Bugs found and fixed by the tests during development:
 3. Blight and fear pools used outdated multipliers → replaced with the verified 2/5-per-player blight and 4-per-player fear.
 4. Damage allocation reported leftover damage as "absorbed" → now reported as wasted.
 5. Explore fallback could add explorers to a Wilds-protected land.
+6. The AI could stall forever when a growth option wanted more presence than the spirit had left → growth now auto-settles when no legal placement exists (covered by the soak tests).
 
 ---
 

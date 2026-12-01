@@ -105,8 +105,9 @@ export function createGame(config: GameConfig): GameState {
   const adversaryEffects = adversary.levels.find((l) => l.level === adversaryLevel)?.effects ?? {};
 
   // The healthy blight card holds 2 blight per player; flipping it refills 5 per player.
+  const difficultyBlight = (config.difficulty === 'beginner' ? 3 : config.difficulty === 'normal' ? 1 : 0) * playerCount;
   const blightThreshold = Math.max(1, BLIGHT_PER_PLAYER * playerCount + (adversaryEffects.blightThresholdModifier ?? 0));
-  const blightPool = BLIGHT_PER_PLAYER * playerCount;
+  const blightPool = BLIGHT_PER_PLAYER * playerCount + difficultyBlight;
 
   const state: GameState = {
     version: GAME_VERSION,
@@ -158,7 +159,7 @@ export function createGame(config: GameConfig): GameState {
   };
 
   extraStartingBlight(state, adversaryEffects.extraStartingBlight ?? 0);
-  placeStartingInvaders(state);
+  placeStartingInvaders(state, config.difficulty === 'beginner');
   addLog(state, `The island wakes. ${spirits.map((s) => s.name).join(', ')} rise to defend it.`, 'info');
   if (adversaryLevel > 0) {
     addLog(state, `${adversary.name} (Level ${adversaryLevel}) brings new cruelty.`, 'danger');
@@ -193,7 +194,7 @@ export function extraStartingBlight(state: GameState, amount: number): void {
  * Starting invaders, one cluster per spirit board, following the printed board
  * setup: 1 City, 1 Town, 6 Dahan and 1 Blight per board (no Explorers).
  */
-export function placeStartingInvaders(state: GameState): void {
+export function placeStartingInvaders(state: GameState, gentleStart = false): void {
   const spiritLands = state.lands.filter((l) => l.presence.length > 0);
   const pool = spiritLands.length > 0 ? spiritLands : state.lands;
   const ordered = [...pool].sort((a, b) => a.id - b.id);
@@ -210,7 +211,7 @@ export function placeStartingInvaders(state: GameState): void {
     const townLand = pickLand(board * 4 + 1, 'mountain');
     const dahanLand = pickLand(board * 4 + 2, 'sands');
     const blightLand = pickLand(board * 4 + 3, 'wetland');
-    if (cityLand) {
+    if (cityLand && !gentleStart) {
       addInvaderPiece(state, 'city');
       cityLand.invaders.city += 1;
     }

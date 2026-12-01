@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { applyAction } from '../actions';
+import { applyAction, legalPresenceLands } from '../actions';
 import { activeSpirit, cardsPlayable, energyIncome, townCount } from '../selectors';
 import { GameState } from '../types';
 import { cardIdByName, clone, newGame, passGrowth } from './helpers';
@@ -14,10 +14,10 @@ describe('growth phase', () => {
     expect(spirit.growthChoice).toBe('ember-g1');
     expect(spirit.energy).toBe(energyBefore + 1);
     expect(spirit.growthPending).toBe(1);
-    const target = after.lands.find((l) => !l.presence.includes(spirit.id))!;
-    const placed = applyAction(after, { type: 'place-presence', landId: target.id, track: 'energy' });
+    const target = legalPresenceLands(after, spirit)[0];
+    const placed = applyAction(after, { type: 'place-presence', landId: target, track: 'energy' });
     const placedSpirit = activeSpirit(placed)!;
-    expect(placed.lands[target.id].presence).toContain(placedSpirit.id);
+    expect(placed.lands[target].presence).toContain(placedSpirit.id);
     expect(placedSpirit.growthPending).toBe(0);
     expect(placedSpirit.energyTrackProgress).toBe(2);
     expect(placed.phase).toBe('fast-powers');
@@ -27,8 +27,8 @@ describe('growth phase', () => {
     const game = newGame(1);
     const after = applyAction(game, { type: 'choose-growth', optionId: 'ember-g1' });
     const spirit = activeSpirit(after)!;
-    const target = after.lands.find((l) => !l.presence.includes(spirit.id))!;
-    const placed = applyAction(after, { type: 'place-presence', landId: target.id, track: 'card' });
+    const target = legalPresenceLands(after, spirit)[0];
+    const placed = applyAction(after, { type: 'place-presence', landId: target, track: 'card' });
     expect(activeSpirit(placed)!.cardTrackProgress).toBe(2);
   });
 

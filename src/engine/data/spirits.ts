@@ -485,7 +485,7 @@ export const SPIRITS: SpiritDef[] = [
     },
     growth: [
       { id: 'ember-g1', label: 'Ember Bloom', description: 'Gain 1 Energy. Place 1 Presence (range 1).', effects: [{ kind: 'gain-energy', amount: 1 }, { kind: 'place-presence', count: 1, range: 1 }] },
-      { id: 'ember-g2', label: 'Swift Rekindling', description: 'Gain 2 Energy. Reclaim 1 card.', effects: [{ kind: 'gain-energy', amount: 2 }, { kind: 'reclaim-one' }] },
+      { id: 'ember-g2', label: 'Swift Rekindling', description: 'Reclaim all cards. Gain 1 Power Card. Gain 1 Energy.', effects: [{ kind: 'reclaim-all' }, { kind: 'gain-power-card' }, { kind: 'gain-energy', amount: 1 }] },
       { id: 'ember-g3', label: 'Wildfire Surge', description: 'Place 2 Presence (range 1). Gain 1 Power Card.', effects: [{ kind: 'place-presence', count: 2, range: 1 }, { kind: 'gain-power-card' }] },
     ],
     specialRules: ['Your first Power each turn costs 1 less Energy (minimum 0).'],
@@ -510,8 +510,8 @@ export const SPIRITS: SpiritDef[] = [
       cardPlay: track([1, { c: 2, el: 'water' }, 2, { c: 3, el: 'sun' }, 3, { c: 4 }]),
     },
     growth: [
-      { id: 'river-g1', label: 'Spring Flood', description: 'Gain 3 Energy.', effects: [{ kind: 'gain-energy', amount: 3 }] },
-      { id: 'river-g2', label: 'Meander', description: 'Gain 1 Energy. Place 1 Presence (range 2).', effects: [{ kind: 'gain-energy', amount: 1 }, { kind: 'place-presence', count: 1, range: 2 }] },
+      { id: 'river-g1', label: 'Spring Flood', description: 'Gain 2 Energy. Place 1 Presence (range 2).', effects: [{ kind: 'gain-energy', amount: 2 }, { kind: 'place-presence', count: 1, range: 2 }] },
+      { id: 'river-g2', label: 'Meander', description: 'Gain 1 Energy. Reclaim 1 card. Push up to 2 Dahan.', effects: [{ kind: 'gain-energy', amount: 1 }, { kind: 'reclaim-one' }, { kind: 'push-dahan', count: 2, range: 2 }] },
       { id: 'river-g3', label: 'Deep Currents', description: 'Reclaim all cards. Gain 1 Power Card.', effects: [{ kind: 'reclaim-all' }, { kind: 'gain-power-card' }] },
     ],
     specialRules: ['Whenever one of your Powers pushes Invaders, gain 1 Fear.'],
@@ -536,9 +536,9 @@ export const SPIRITS: SpiritDef[] = [
       cardPlay: track([1, { c: 2, el: 'moon' }, 2, { c: 3, el: 'air' }, 3, { c: 4 }]),
     },
     growth: [
-      { id: 'night-g1', label: 'Gathering Dark', description: 'Gain 2 Energy. Gain 1 Power Card.', effects: [{ kind: 'gain-energy', amount: 2 }, { kind: 'gain-power-card' }] },
+      { id: 'night-g1', label: 'Gathering Dark', description: 'Gain 2 Energy. Place 1 Presence (range 2).', effects: [{ kind: 'gain-energy', amount: 2 }, { kind: 'place-presence', count: 1, range: 2 }] },
       { id: 'night-g2', label: 'Creeping Shadow', description: 'Place 2 Presence (range 2).', effects: [{ kind: 'place-presence', count: 2, range: 2 }] },
-      { id: 'night-g3', label: 'Stir the Fear', description: 'Gain 2 Fear. Reclaim 1 card.', effects: [{ kind: 'fear', amount: 2 }, { kind: 'reclaim-one' }] },
+      { id: 'night-g3', label: 'Stir the Fear', description: 'Reclaim all cards. Gain 2 Fear.', effects: [{ kind: 'reclaim-all' }, { kind: 'fear', amount: 2 }] },
     ],
     specialRules: ['Whenever one of your Powers destroys a Town or City, gain 1 Fear.'],
     uniquePowers: ['night-hollow-whispers', 'night-shroud', 'night-terrors-shape', 'night-unseen-hand'],
@@ -563,7 +563,7 @@ export const SPIRITS: SpiritDef[] = [
     },
     growth: [
       { id: 'stone-g1', label: 'Settle Deep', description: 'Gain 1 Energy. Place 1 Presence (range 1).', effects: [{ kind: 'gain-energy', amount: 1 }, { kind: 'place-presence', count: 1, range: 1 }] },
-      { id: 'stone-g2', label: 'Sleep Below', description: 'Gain 3 Energy. Reclaim 1 card.', effects: [{ kind: 'gain-energy', amount: 3 }, { kind: 'reclaim-one' }] },
+      { id: 'stone-g2', label: 'Sleep Below', description: 'Reclaim all cards. Gain 2 Energy.', effects: [{ kind: 'reclaim-all' }, { kind: 'gain-energy', amount: 2 }] },
       { id: 'stone-g3', label: 'Root Expansion', description: 'Place 2 Presence (range 1). Gain 1 Power Card.', effects: [{ kind: 'place-presence', count: 2, range: 1 }, { kind: 'gain-power-card' }] },
     ],
     specialRules: ['Your Defend effects provide +1 Defend.'],
@@ -589,8 +589,8 @@ export const SPIRITS: SpiritDef[] = [
     },
     growth: [
       { id: 'sky-g1', label: 'Rising Wind', description: 'Gain 2 Energy. Place 1 Presence (range 2).', effects: [{ kind: 'gain-energy', amount: 2 }, { kind: 'place-presence', count: 1, range: 2 }] },
-      { id: 'sky-g2', label: 'Call the Hunt', description: 'Gather 2 Dahan (range 2). Gain 1 Energy.', effects: [{ kind: 'place-presence', count: 0, range: 2 }, { kind: 'gain-energy', amount: 1 }, { kind: 'push-dahan', count: 2, range: 2 }] },
-      { id: 'sky-g3', label: 'Wide Skies', description: 'Place 2 Presence (range 3). Reclaim 1 card.', effects: [{ kind: 'place-presence', count: 2, range: 3 }, { kind: 'reclaim-one' }] },
+      { id: 'sky-g2', label: 'Call the Hunt', description: 'Reclaim all cards. Gather 2 Dahan (range 2).', effects: [{ kind: 'reclaim-all' }, { kind: 'push-dahan', count: 2, range: 2 }] },
+      { id: 'sky-g3', label: 'Wide Skies', description: 'Place 2 Presence (range 3). Gain 1 Power Card.', effects: [{ kind: 'place-presence', count: 2, range: 3 }, { kind: 'gain-power-card' }] },
     ],
     specialRules: ['Your Powers may target lands with Dahan even if you have no Presence there.'],
     uniquePowers: ['sky-rally', 'sky-stormcall', 'sky-spear-song', 'sky-winds-change'],
@@ -616,7 +616,7 @@ export const SPIRITS: SpiritDef[] = [
     growth: [
       { id: 'green-g1', label: 'Bloom Anew', description: 'Place 1 Presence (range 1). Gain 1 Energy.', effects: [{ kind: 'place-presence', count: 1, range: 1 }, { kind: 'gain-energy', amount: 1 }] },
       { id: 'green-g2', label: 'Spreading Roots', description: 'Place 2 Presence (range 2).', effects: [{ kind: 'place-presence', count: 2, range: 2 }] },
-      { id: 'green-g3', label: 'Deep Bloom', description: 'Gain 4 Energy. Gain 1 Power Card.', effects: [{ kind: 'gain-energy', amount: 4 }, { kind: 'gain-power-card' }] },
+      { id: 'green-g3', label: 'Deep Bloom', description: 'Reclaim all cards. Gain 3 Energy.', effects: [{ kind: 'reclaim-all' }, { kind: 'gain-energy', amount: 3 }] },
     ],
     specialRules: ['When you place Presence, you may add 1 Dahan to that land.'],
     uniquePowers: ['green-verdant-gift', 'green-overgrowth', 'green-thornwake', 'green-root-network'],

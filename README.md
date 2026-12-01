@@ -5,6 +5,10 @@ You and your allies are spirits of an island. Colonising invaders are arriving b
 
 > Isle of Echoes is an original game **inspired by the mechanics of *Spirit Island*** (R. Eric Reuss / Greater Than Games). All spirit identities, power names, card text, rules wording and artwork here are original; no publisher assets are used. See [Requirements.md](./Requirements.md) for the full research and fidelity notes.
 
+**▶ Play online: <https://isle-of-echoes.pages.dev>** · **Source: <https://github.com/riidaslow-script/isle-of-echoes>**
+
+![The island, your spirits and your hand](./docs/screenshot-game.png)
+
 ---
 
 ## Play
@@ -57,7 +61,7 @@ The engine is a pure function: `applyAction(state, action) → newState`. Everyt
 ## Tests
 
 ```bash
-npm test             # 71 tests
+npm test             # 74 tests
 npm run typecheck
 npm run build
 ```
@@ -68,6 +72,7 @@ npm run build
 | `src/engine/__tests__/powers.test.ts` | 16 |
 | `src/engine/__tests__/invader.test.ts` | 15 |
 | `src/engine/__tests__/rules.test.ts` | 18 |
+| `src/engine/__tests__/simulation.test.ts` | 3 |
 | `src/ui/__tests__/app.test.tsx` | 9 |
 
 ## Optional cloud saves (Supabase)
