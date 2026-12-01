@@ -10,17 +10,21 @@ export function SetupScreen({
   onContinue,
   hasSave,
   supabaseReady,
+  cloudConfigured,
   onLoadCloud,
   onSaveCloud,
   onJoinGame,
+  onImportFile,
 }: {
   onStart: (config: GameConfig) => void;
   onContinue: () => void;
   hasSave: boolean;
   supabaseReady: boolean;
+  cloudConfigured?: boolean;
   onLoadCloud?: () => void;
   onSaveCloud?: () => void;
   onJoinGame?: (code: string) => void;
+  onImportFile?: (file: File) => void;
 }) {
   const [players, setPlayers] = useState<PlayerSetup[]>([
     { spiritId: 'emberstep', isAi: false, name: 'Emberstep' },
@@ -85,6 +89,18 @@ export function SetupScreen({
           <button type="button" className={hasSave ? 'ghost' : 'primary'} onClick={() => setRulesOpen(true)}>
             Read the rules
           </button>
+          <label className="ghost file-button">
+            Load a save file
+            <input
+              type="file"
+              accept="application/json,.json"
+              onChange={(e) => {
+                const file = e.target.files?.[0];
+                if (file) onImportFile?.(file);
+                e.currentTarget.value = '';
+              }}
+            />
+          </label>
         </div>
       </div>
 
@@ -223,8 +239,9 @@ export function SetupScreen({
           )}
           {!supabaseReady && (
             <p className="muted small cloud-hint">
-              Cloud saves are offline in this build — games are stored in your browser. Set VITE_SUPABASE_URL and
-              VITE_SUPABASE_ANON_KEY to enable shared online games.
+              {cloudConfigured
+                ? 'Supabase is configured but the cloud table is missing. Run supabase/schema.sql in your project, then reload — or use Export/Load save files to share a game.'
+                : 'Cloud saves are offline in this build — games are stored in your browser. Set VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY to enable shared online games.'}
             </p>
           )}
         </section>

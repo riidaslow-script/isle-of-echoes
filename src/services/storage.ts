@@ -31,6 +31,33 @@ export function clearLocal(): void {
   }
 }
 
+/** Downloads the current game as a portable JSON save file. */
+export function exportSave(state: GameState): void {
+  const payload = JSON.stringify({ app: 'isle-of-echoes', version: 1, savedAt: Date.now(), state });
+  const blob = new Blob([payload], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = `isle-of-echoes-turn-${state.turn}.json`;
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+  URL.revokeObjectURL(url);
+}
+
+/** Reads a save file chosen by the player. */
+export async function importSave(file: File): Promise<GameState | null> {
+  try {
+    const text = await file.text();
+    const parsed = JSON.parse(text) as { state?: GameState };
+    const state = parsed.state ?? (parsed as unknown as GameState);
+    if (!state?.lands?.length || !state.spirits?.length) return null;
+    return state;
+  } catch {
+    return null;
+  }
+}
+
 export function saveSettings(settings: Record<string, unknown>): void {
   try {
     localStorage.setItem(SETTINGS, JSON.stringify(settings));

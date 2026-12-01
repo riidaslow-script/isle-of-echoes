@@ -1,0 +1,9 @@
+name = "isle-of-echoes"
+pages_build_output_dir = "dist"
+compatibility_date = "2026-01-01"
+
+# Shared game codes for "play with friends online" when Supabase is not
+# configured (or its table has not been created yet).
+[[kv_namespaces]]
+binding = "ISLE_GAMES"
+id = "eba328f847954dcdb27fe0877668551a"

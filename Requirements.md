@@ -205,7 +205,7 @@ A **complete, rules-complete, offline-capable web game** that a single player ca
 | FR-12 | Adversaries with 0–6 levels that change setup, escalation and ravage | Level effects stack; difficulty shown |
 | FR-13 | AI ally that plays complete games | All-AI games run to completion; AI never stalls |
 | FR-14 | Hot-seat multiplayer with full information | Any spirit can be Human; turn order enforced |
-| FR-15 | Persistence: autosave to browser, manual save, resume, cloud upload/join by code | Reload restores the game; cloud join with `?game=CODE` |
+| FR-15 | Persistence: autosave to browser, manual save, resume, cloud upload/join by code, export/import files | Reload restores the game; cloud join with `?game=CODE`; JSON round-trip verified against the live KV API |
 | FR-16 | Rules reference in-game, including spirit summaries and keywords | Modal reachable from menu and during play |
 | FR-17 | Original artwork | All art is SVG generated in `src/ui/art.tsx`; no external assets |
 
@@ -257,9 +257,11 @@ Key invariants: the engine never mutates; `applyAction` deep-clones; all randomn
 
 ### 4.3 Data & cloud
 
-- **Local:** autosave to `localStorage` after every action (debounced 400 ms), manual save, resume, clear.
-- **Supabase** (when `VITE_SUPABASE_URL` / `VITE_SUPABASE_ANON_KEY` are set): a `games` table stores `code`, `state` (jsonb), `spirits`, `turn`, `updated_at`; upload copies a 6-character share code and the share URL (`?game=CODE`); join loads by code. Front-end uses the anon key only; row-level policies restrict writes to the row's own code.
-- **Schema:** see `supabase/schema.sql`.
+- **Local:** autosave to `localStorage` after every action (debounced 400 ms), manual save, resume, clear, plus **export/import of a JSON save file** so a game can be handed to a friend.
+- **Cloud game codes** with two interchangeable backends, chosen at runtime by `detectBackend()`:
+  - **Supabase** (preferred when configured): a `games` table stores `code`, `state` (jsonb), `spirits`, `turn`, `updated_at`; upload copies a 6-character share code and the share URL (`?game=CODE`). Front-end uses the anon key only; row-level policies restrict access to the row's code.
+  - **Cloudflare Pages Functions + KV** (zero-config fallback): `PUT/GET /api/game` stores the same payload in a KV namespace with a 30-day TTL. Verified live with a round-trip upload/download.
+- **Schema:** see `supabase/schema.sql`; **function:** see `functions/api/game.ts`.
 
 ### 4.4 Hosting
 

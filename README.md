@@ -75,13 +75,17 @@ npm run build
 | `src/engine/__tests__/simulation.test.ts` | 3 |
 | `src/ui/__tests__/app.test.tsx` | 9 |
 
-## Optional cloud saves (Supabase)
+## Optional cloud saves (Supabase) and instant sharing (Cloudflare KV)
 
-1. Create a Supabase project and run [`supabase/schema.sql`](./supabase/schema.sql) in the SQL editor.
-2. Copy `.env.example` to `.env` and fill in the project URL and anon key.
-3. Build/deploy — the setup screen then shows **Play with friends online**: upload the current game to get a 6-character code, and share `<site>?game=CODE`.
+There are two interchangeable backends behind the same "game code" UI:
 
-Without those variables the game runs entirely locally and cloud UI is hidden.
+1. **Cloudflare Pages Functions + KV** — deployed with this site, no setup needed. Upload the current game to get a 6-character code; friends open `<site>?game=CODE`.
+2. **Supabase** — becomes the preferred backend automatically when configured *and* the `games` table exists:
+   1. Create a Supabase project and run [`supabase/schema.sql`](./supabase/schema.sql) in the SQL editor.
+   2. Copy `.env.example` to `.env` and fill in `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY`.
+   3. Rebuild/redeploy — the app detects the table (`select code from games limit 1`) and uses it instead of KV.
+
+Save files travel too: **Export** in the game writes a JSON save you can send to a friend, and **Load a save file** on the menu imports it.
 
 ## Deploy (Cloudflare Pages)
 

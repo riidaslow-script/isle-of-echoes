@@ -297,6 +297,21 @@ input {
   margin: 1.5rem auto 0;
 }
 
+.file-button {
+  position: relative;
+  overflow: hidden;
+  display: inline-flex;
+  align-items: center;
+  cursor: pointer;
+}
+
+.file-button input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
 /* ---------------- Game shell ---------------- */
 .game-shell {
   display: grid;

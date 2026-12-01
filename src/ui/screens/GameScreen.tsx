@@ -24,6 +24,7 @@ import { GameOverScreen } from './GameOverScreen';
 import { RulesModal } from '../components/RulesModal';
 import { PendingChoiceModal } from '../components/PendingChoiceModal';
 import { GrowthDock, PhaseDock } from '../components/Docks';
+import { exportSave } from '../../services/storage';
 
 export function GameScreen({
   state,
@@ -173,7 +174,13 @@ export function GameScreen({
 
   return (
     <div className="game-shell">
-      <TopBar state={state} onOpenRules={() => setRulesOpen(true)} onSave={onSave} onExit={onExit} />
+      <TopBar
+        state={state}
+        onOpenRules={() => setRulesOpen(true)}
+        onSave={onSave}
+        onExport={() => exportSave(state)}
+        onExit={onExit}
+      />
 
       <div className="game-body">
         <section className="board-column">

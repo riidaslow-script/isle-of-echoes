@@ -1,10 +1,10 @@
-import React, { useCallback, useEffect, useRef, useState } from 'react';
+﻿import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { GameConfig, GameState } from './engine/types';
 import { createGame } from './engine/setup';
 import { SetupScreen } from './ui/screens/SetupScreen';
 import { GameScreen } from './ui/screens/GameScreen';
-import { clearLocal, loadLocal, saveLocal } from './services/storage';
-import { loadGameFromCloud, randomCode, saveGameToCloud, supabaseConfigured } from './services/supabase';
+import { clearLocal, importSave, loadLocal, saveLocal } from './services/storage';
+import { detectBackend, loadGameFromCloud, randomCode, saveGameToCloud, supabaseConfigured, kvBackendReady } from './services/cloud';
 import { applyAction } from './engine/actions';
 import { nextAiAction } from './engine/ai';
 
@@ -14,7 +14,12 @@ export default function App() {
   const [hasSave, setHasSave] = useState(false);
   const [aiDelay, setAiDelay] = useState(450);
   const [toast, setToast] = useState<string | null>(null);
+  const [cloudReady, setCloudReady] = useState(false);
   const saveTimer = useRef<number | null>(null);
+
+  useEffect(() => {
+    void detectBackend().then((backend) => setCloudReady(backend !== 'none'));
+  }, []);
 
   useEffect(() => {
     const saved = loadLocal();
@@ -161,13 +166,24 @@ export default function App() {
           onStart={start}
           onContinue={continueGame}
           hasSave={hasSave}
-          supabaseReady={supabaseConfigured()}
+          supabaseReady={cloudReady}
+          cloudConfigured={supabaseConfigured()}
           onLoadCloud={() => {
             const code = window.prompt('Game code to load:');
             if (code) void joinCloud(code);
           }}
           onSaveCloud={() => void uploadCloud()}
           onJoinGame={(code) => void joinCloud(code)}
+          onImportFile={async (file) => {
+            const imported = await importSave(file);
+            if (imported) {
+              setState(imported);
+              setScreen('game');
+              setToast('Save file loaded.');
+            } else {
+              setToast('That file is not a valid Isle of Echoes save.');
+            }
+          }}
         />
       ) : (
         <GameScreen
@@ -190,3 +206,4 @@ export default function App() {
     </>
   );
 }
+

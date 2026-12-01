@@ -18,11 +18,13 @@ export function TopBar({
   state,
   onOpenRules,
   onSave,
+  onExport,
   onExit,
 }: {
   state: GameState;
   onOpenRules: () => void;
   onSave: () => void;
+  onExport: () => void;
   onExit: () => void;
 }) {
   const phaseLabel: Record<string, string> = {
@@ -110,6 +112,9 @@ export function TopBar({
         </button>
         <button type="button" className="ghost" onClick={onSave}>
           Save
+        </button>
+        <button type="button" className="ghost" onClick={onExport} title="Download the current game as a file to share">
+          Export
         </button>
         <button type="button" className="ghost" onClick={onExit}>
           Menu
